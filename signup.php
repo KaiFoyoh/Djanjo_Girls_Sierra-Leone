@@ -1,0 +1,12 @@
+<?php require 'config.php'; if (logged_in()) { header('Location: dashboard.php'); exit; } $errors=[]; $name=''; $email='';
+if ($_SERVER['REQUEST_METHOD']==='POST') {
+ $name=trim((string)($_POST['name']??'')); $email=strtolower(trim((string)($_POST['email']??''))); $password=(string)($_POST['password']??''); $confirm=(string)($_POST['confirm']??'');
+ if (!csrf_valid()) $errors[]='Invalid form token. Refresh and try again.';
+ if (strlen($name)<2 || strlen($name)>100) $errors[]='Name must be between 2 and 100 characters.';
+ if (!filter_var($email,FILTER_VALIDATE_EMAIL)) $errors[]='Enter a valid email address.';
+ if (strlen($password)<8) $errors[]='Password must have at least 8 characters.';
+ if ($password!==$confirm) $errors[]='Passwords do not match.';
+ if (!$errors) { try { $stmt=$db->prepare('INSERT INTO users(name,email,password) VALUES(?,?,?)'); $stmt->execute([$name,$email,password_hash($password,PASSWORD_DEFAULT)]); session_regenerate_id(true); $_SESSION['user_id']=(int)$db->lastInsertId(); $_SESSION['user_name']=$name; header('Location: dashboard.php'); exit; } catch(PDOException $ex) { if ($ex->getCode()==='23000' || str_contains($ex->getMessage(),'UNIQUE')) $errors[]='An account with that email already exists.'; else $errors[]='Registration failed. Try again.'; } }
+}
+$page_title='Sign up | Django Girls Sierra Leone'; require 'header.php'; ?>
+<section class="auth"><div class="auth-head"><span class="eyebrow">START HERE</span><h1>Create your account</h1><p>Join a community of future developers.</p></div><?php if($errors): ?><div class="alert" role="alert"><?php foreach($errors as $err): ?><p><?= e($err) ?></p><?php endforeach; ?></div><?php endif; ?><form method="post" class="form"><input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><label for="name">Full name</label><input required minlength="2" maxlength="100" id="name" name="name" autocomplete="name" value="<?= e($name) ?>"><label for="email">Email address</label><input required type="email" id="email" name="email" autocomplete="email" value="<?= e($email) ?>"><label for="password">Password</label><input required minlength="8" type="password" id="password" name="password" autocomplete="new-password"><label for="confirm">Confirm password</label><input required minlength="8" type="password" id="confirm" name="confirm" autocomplete="new-password"><button class="button full" type="submit">Create account →</button></form><p class="under">Already a member? <a href="login.php">Log in</a></p></section><?php require 'footer.php'; ?>

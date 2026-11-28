@@ -1,0 +1,4 @@
+HOMEPAGE IMAGE
+homepage_screenshot.png is a source-matched illustrative preview supplied with the documentation, NOT a verified browser screenshot.
+For submission, run this PHP project and replace it with an actual screenshot of index.php from your browser.
+The actual homepage has heading 'Learn to code. Build your future.' and a DG typographic brand mark.

@@ -1,0 +1,2 @@
+<?php require 'config.php'; require_login(); $page_title='Setup check'; require 'header.php'; ?>
+<section class="dash"><h1>Database setup check</h1><p>Database connection successful.</p><ul><?php foreach($db->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name") as $table): ?><li><?= e($table['name']) ?></li><?php endforeach; ?></ul><a class="button" href="dashboard.php">Back to dashboard</a></section><?php require 'footer.php'; ?>

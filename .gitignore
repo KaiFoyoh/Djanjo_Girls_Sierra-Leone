@@ -1,0 +1,10 @@
+data/*.sqlite*
+data/photos/*
+promote_admin.php
+demo_events.php
+demo_resources.php
+setup_check.php
+STUDENT_INFORMATION.txt
+SCREENSHOT_NOTE.txt
+PHASE_*.txt
+.env
